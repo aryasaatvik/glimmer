@@ -2,9 +2,35 @@
 
 Run Muse Glimmer 1.5 on Apple Silicon. Choose Meta’s original model or a community abliterated INT4 export. Both accept text, images and MP4 video and return text through a local OpenAI-compatible API.
 
-## Quick start
+On macOS 26.2 or later, [run the abliterated export directly with Muse Inference](#direct-muse-inference-setup) or [use the Glimmer CLI](#glimmer-cli-setup) to download and switch between models.
 
-Use an Apple Silicon Mac running macOS 26.2 or later. Install [Bun](https://bun.sh/) for the CLI and [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python tools. You can skip uv if `muse-inference` is already on your PATH.
+## Direct Muse Inference setup
+
+This route works without Bun. Download `model.pte`, `pos_embed.bin` and `checksums.sha256` from [Hugging Face](https://huggingface.co/aryasaatvik/Muse-Glimmer-1.5-30B-Abliterated-INT4-ExecuTorch/tree/main) into the same directory (17.95 GB total).
+
+**Use the abliterated model for controlled evaluation.** It can produce harmful instructions. Keep the server local and review tool actions before execution.
+
+If you need Muse Inference, install it with [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```sh
+uv tool install --python 3.12 'muse-inference==0.1.0rc7'
+```
+
+From the download directory, verify both files before starting the server.
+
+```sh
+shasum -a 256 -c checksums.sha256 && \
+  muse-inference serve \
+    --model "$PWD/model.pte" \
+    --host 127.0.0.1 --port 8002 \
+    --context 65536 --concurrency 4 --dflash
+```
+
+Point your client at `http://127.0.0.1:8002/v1` and select `glimmer_1_5`. Press Ctrl+C to stop the server before starting another model.
+
+## Glimmer CLI setup
+
+Install [Bun](https://bun.sh/) for the CLI and [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python tools. You can skip uv if `muse-inference` is already on your PATH.
 
 ```sh
 bun add -g @aryasaatvik/glimmer
@@ -22,7 +48,7 @@ curl http://127.0.0.1:8000/v1/chat/completions \
   -d '{"model":"glimmer_1_5","messages":[{"role":"user","content":"Why is the sky blue?"}],"max_tokens":512}'
 ```
 
-## Switch models
+### Switch models
 
 Press Ctrl+C in the server terminal before switching. Each profile needs setup only once.
 
@@ -32,8 +58,6 @@ glimmer serve abliterated
 ```
 
 The second setup downloads [Muse Glimmer 1.5 30B Abliterated INT4](https://huggingface.co/aryasaatvik/Muse-Glimmer-1.5-30B-Abliterated-INT4-ExecuTorch) and verifies both files against [SHA-256 checksums](provenance/checksums.sha256). Allow 17.95 GB for the export plus room for the runtime and temporary files. Rerun setup to resume an interrupted transfer.
-
-**Use the abliterated model for controlled evaluation.** It can produce harmful instructions. Keep the server local and review tool actions before execution.
 
 | Profile | API base URL | Model ID |
 | --- | --- | --- |
@@ -57,7 +81,7 @@ Glimmer stores its files under `$XDG_DATA_HOME/glimmer` or `~/.local/share/glimm
 
 ## Model and evaluation
 
-Saatvik Arya exported [Electroglyph’s INT4 checkpoint](https://huggingface.co/electroglyph/Muse-Glimmer-1.5-30B-INT4-uncensored) with Meta’s vision encoder and DFlash draft model. On one M4 Max, the export decoded 52.9 tokens/s with DFlash and 26.3 without it. See the [local tests and limitations](benchmarks/README.md) and [export inputs and commands](provenance/provenance.json).
+The abliterated ExecuTorch export combines [Electroglyph’s INT4 checkpoint](https://huggingface.co/electroglyph/Muse-Glimmer-1.5-30B-INT4-uncensored) with Meta’s vision encoder and DFlash draft model. On one M4 Max, the export decoded 52.9 tokens/s with DFlash and 26.3 without it. See the [local tests and limitations](benchmarks/README.md) and [export inputs and commands](provenance/provenance.json).
 
 ## Development
 
