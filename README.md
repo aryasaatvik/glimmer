@@ -30,7 +30,7 @@ Point your client at `http://127.0.0.1:8002/v1` and select `glimmer_1_5`. Press 
 
 ## Glimmer CLI setup
 
-Install [Bun](https://bun.sh/) for the CLI and [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python tools. You can skip uv if `muse-inference` is already on your PATH.
+Install [Bun](https://bun.sh/) for the CLI and [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python tools. Glimmer needs a Python environment with a `python` executable beside the resolved `muse-inference` entry point. A uv tool install provides both.
 
 ```sh
 bun add -g @aryasaatvik/glimmer
@@ -62,22 +62,45 @@ The second setup downloads [Muse Glimmer 1.5 30B Abliterated INT4](https://huggi
 | Profile | API base URL | Model ID |
 | --- | --- | --- |
 | `meta` | `http://127.0.0.1:8000/v1` | `glimmer_1_5` |
-| `abliterated` | `http://127.0.0.1:8002/v1` | `glimmer_1_5` |
+| `abliterated` | `http://127.0.0.1:8002/v1` | `glimmer_1_5_abliterated` |
 
-Both profiles use [Muse Inference](https://github.com/meta-models/muse-inference). Clients distinguish them by port. The CLI runs one foreground server at a time and reserves loopback port 18001 during setup and serving. Direct runtime launches bypass this lock. If you change the selected checkpoint outside Glimmer, rerun `glimmer setup meta` to restore Meta’s selection.
+**Upgrading from 0.1.0** — Change the model ID for port 8002 to `glimmer_1_5_abliterated` when using the CLI. Your existing weights still work. The direct Muse command above still uses `glimmer_1_5`. The CLI now defaults to one concurrent request for either profile. Pass `--concurrency 4` to restore the previous abliterated setting.
+
+Both profiles use [Muse Inference](https://github.com/meta-models/muse-inference). The CLI runs one foreground server at a time and reserves loopback port 18001 during setup and serving. Direct runtime launches bypass this lock. If you change the selected checkpoint outside Glimmer, rerun `glimmer setup meta` to restore Meta’s selection.
 
 ## Inspect and customize
 
 ```sh
 glimmer list
 glimmer status
-glimmer serve meta --context 128k --dry-run
+glimmer serve meta --context 128k --concurrency 2 --dry-run
 glimmer serve abliterated --model-dir /path/to/export --no-dflash
 ```
 
 Status checks the endpoint and model ID. It cannot identify the weights behind a server you started separately. The default context is 65,536 tokens. Larger contexts require more memory and may need a matching client setting.
 
 Glimmer stores its files under `$XDG_DATA_HOME/glimmer` or `~/.local/share/glimmer`. The abliterated profile expects `model.pte` and `pos_embed.bin` in `models/abliterated/`. Use `--model-dir` to serve an existing export in place. Verify those files yourself before loading. DFlash speculative decoding is enabled by default for this profile.
+
+Set `GLIMMER_CONTEXT` and `GLIMMER_CONCURRENCY` in your shell to change the defaults. Command-line flags take precedence. Each additional slot can increase memory use. Extra chat requests wait for a free slot. Muse can discard an idle session’s cached state to admit a new conversation, so resuming a chat may require processing its history again.
+
+Glimmer enables the queue and idle-session eviction through the Python runtime used by [Meta’s OpenCode launcher](https://github.com/meta-models/muse-inference/blob/2324b706ff1ff6d140b4cff1961caf16d2e0570b/python/src/muse_inference/launch.py#L357-L365). This affects only the launched process. If another Muse version lacks those options, use the tested `0.1.0rc7` release.
+
+## OpenCode and Pi
+
+Start one profile, then select the matching model in your client. The examples use a 65,536-token context. Adjust the client limits if you change the server context.
+
+- **OpenCode** — Merge [the provider example](examples/opencode.json) into your OpenCode config. For separate chat, title and compaction sessions and local MP4 attachments, link the bundled plugin as shown below. Restart OpenCode and select the model under Muse Inference in `/models`.
+- **Pi** — Merge [the provider example](examples/pi.json) into `~/.pi/agent/models.json`. It enables session affinity and text and image input. Select a model with `/model`.
+
+For a default global Bun install, run this once to link the OpenCode plugin.
+
+```sh
+plugins="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/plugins"
+mkdir -p "$plugins"
+ln -s "${BUN_INSTALL:-$HOME/.bun}/install/global/node_modules/@aryasaatvik/glimmer/opencode.js" "$plugins/glimmer.js"
+```
+
+The plugin targets OpenCode 2.6.5 and Desktop 2.4.1. It forwards the newest inline MP4 up to 20 MiB to the matching local endpoint. Unsent clips expire after one minute. Images use OpenCode’s native attachment handling.
 
 ## Model and evaluation
 

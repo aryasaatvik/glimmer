@@ -1,0 +1,85 @@
+{
+  "provider": {
+    "muse-inference": {
+      "name": "Muse Inference",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "apiKey": "local"
+      },
+      "models": {
+        "glimmer_1_5": {
+          "name": "Muse Glimmer 1.5",
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "compatibility": {
+            "maxTokensField": "max_tokens",
+            "supportsPromptCacheKey": false,
+            "reasoningField": "reasoning_content"
+          },
+          "settings": {
+            "baseURL": "http://127.0.0.1:8000/v1",
+            "reasoningEffort": "low"
+          }
+        },
+        "glimmer_1_5_abliterated": {
+          "name": "Muse Glimmer 1.5 Abliterated",
+          "limit": {
+            "context": 65536,
+            "output": 16384
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "compatibility": {
+            "maxTokensField": "max_tokens",
+            "supportsPromptCacheKey": false,
+            "reasoningField": "reasoning_content"
+          },
+          "settings": {
+            "baseURL": "http://127.0.0.1:8002/v1",
+            "reasoningEffort": "low"
+          }
+        }
+      }
+    }
+  }
+}

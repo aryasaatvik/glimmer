@@ -4,6 +4,7 @@
     "module": "Preserve",
     "moduleResolution": "Bundler",
     "types": ["bun"],
+    "allowJs": true,
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true

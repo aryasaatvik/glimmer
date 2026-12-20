@@ -1,27 +1,28 @@
 #!/usr/bin/env bun
 import { runtime, setup } from "./setup";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { realpathSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 const help = `glimmer setup [meta|abliterated]
 glimmer list | status
-glimmer serve <meta|abliterated> [--context 128k] [--dry-run]
+glimmer serve <meta|abliterated> [--context 128k] [--concurrency 2] [--dry-run]
 glimmer serve abliterated [--model-dir DIR] [--no-dflash]
 
 Setup installs Muse Inference via uv if missing. Naming a profile also downloads its weights.
 Run one foreground server. Stop it with Ctrl+C before switching.
-Context defaults to 65536 tokens. 1k = 1024 tokens.
+Concurrency defaults to GLIMMER_CONCURRENCY or 1.
+Context defaults to GLIMMER_CONTEXT or 65536 tokens. 1k = 1024 tokens.
 Use --model-dir for a folder containing model.pte and pos_embed.bin.`;
 
 const host = "127.0.0.1";
 const root = join(Bun.env.XDG_DATA_HOME || join(homedir(), ".local/share"), "glimmer");
 const engine = "muse-inference";
 const defaultDir = join(root, "models/abliterated");
-const modelID = "glimmer_1_5";
 const models = [
-  { name: "meta", port: 8000, label: "Muse Glimmer 1.5" },
-  { name: "abliterated", port: 8002, label: "Muse Glimmer 1.5 Abliterated" },
+  { name: "meta", id: "glimmer_1_5", port: 8000, label: "Muse Glimmer 1.5" },
+  { name: "abliterated", id: "glimmer_1_5_abliterated", port: 8002, label: "Muse Glimmer 1.5 Abliterated" },
 ] as const;
 type Model = (typeof models)[number];
 
@@ -34,10 +35,21 @@ function tokens(value = "65536") {
   throw Error("Expected a positive context up to 1048576 tokens, e.g. 65536 or 128k");
 }
 
-function command(model: Model, context: string, dir: string, dflash: boolean) {
-  const args = [engine, "serve", "--host", host, "--port", String(model.port), "--context", context];
+function command(model: Model, context: string, concurrency: string, dir: string, dflash: boolean) {
+  if (!/^[1-9]\d*$/.test(concurrency) || !Number.isSafeInteger(Number(concurrency)))
+    throw Error("Expected a positive integer for --concurrency");
+  const executable = runtime(root);
+  if (!executable) throw Error("Run glimmer setup to install Muse Inference.");
+  // Resolve uv's entry point, but keep the interpreter inside its virtualenv.
+  const python = join(dirname(realpathSync(executable)), "python");
+  if (!Bun.which(python)) throw Error("Install Muse Inference with uv. Missing interpreter: " + python);
+  const args = [
+    python, "-I", "-B", join(import.meta.dir, "serve.py"),
+    "serve", "--host", host, "--port", String(model.port),
+    "--context", context, "--concurrency", concurrency, dflash ? "--dflash" : "--no-dflash",
+  ];
   if (model.name === "abliterated") {
-    args.push("--model", join(dir, "model.pte"), "--concurrency", "4", dflash ? "--dflash" : "--no-dflash");
+    args.push("--config", join(import.meta.dir, "abliterated.toml"), "--model", join(dir, "model.pte"));
   }
   return args;
 }
@@ -49,7 +61,7 @@ async function probe(model: Model) {
       redirect: "error",
     });
     const body = (await response.json()) as { data: { id: string; context_length?: number }[] };
-    const entry = response.ok && body.data.find((item) => item.id === modelID);
+    const entry = response.ok && body.data.find((item) => item.id === model.id);
     if (entry) return entry.context_length ? `running (${entry.context_length} tokens)` : "running";
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
@@ -100,6 +112,7 @@ async function main() {
     allowPositionals: true,
     options: {
       help: { type: "boolean", short: "h" },
+      concurrency: { type: "string" },
       context: { type: "string", short: "c" },
       "model-dir": { type: "string" },
       "no-dflash": { type: "boolean" },
@@ -128,12 +141,14 @@ async function main() {
     throw Error("--model-dir and --no-dflash require the abliterated profile");
   if (custom !== undefined && !custom.trim()) throw Error("Expected a model directory");
   const dir = resolve(custom ?? defaultDir);
-  const args = command(model, tokens(values.context), dir, !values["no-dflash"]);
-  const executable = runtime(root);
-  if (executable && executable.startsWith(join(root, "bin") + "/")) args[0] = executable;
+  const args = command(
+    model,
+    tokens(values.context ?? Bun.env.GLIMMER_CONTEXT),
+    values.concurrency ?? Bun.env.GLIMMER_CONCURRENCY ?? "1",
+    dir,
+    !values["no-dflash"],
+  );
   if (values["dry-run"]) return console.log(args.map((arg) => Bun.$.escape(arg)).join(" "));
-  if (!executable) throw Error("Run glimmer setup to install Muse Inference.");
-  args[0] = executable;
   if (name === "abliterated") {
     for (const file of ["model.pte", "pos_embed.bin"]) {
       const path = join(dir, file);

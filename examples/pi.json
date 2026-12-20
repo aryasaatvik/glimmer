@@ -1,0 +1,74 @@
+{
+  "providers": {
+    "muse-inference": {
+      "name": "Muse Inference",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        {
+          "id": "glimmer_1_5",
+          "name": "Muse Glimmer 1.5",
+          "baseUrl": "http://127.0.0.1:8000/v1",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "glimmer_1_5_abliterated",
+          "name": "Muse Glimmer 1.5 Abliterated",
+          "baseUrl": "http://127.0.0.1:8002/v1",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ],
+      "compat": {
+        "supportsStore": false,
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": true,
+        "supportsLongCacheRetention": false,
+        "maxTokensField": "max_tokens",
+        "sendSessionAffinityHeaders": true,
+        "sessionAffinityFormat": "openai"
+      }
+    }
+  }
+}
