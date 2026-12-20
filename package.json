@@ -1,0 +1,29 @@
+{
+  "name": "@aryasaatvik/glimmer",
+  "version": "0.1.0",
+  "description": "Run Muse Glimmer 1.5 with Muse Inference on Apple Silicon.",
+  "files": [
+    "glimmer.ts",
+    "setup.ts",
+    "benchmarks",
+    "provenance"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": "github:aryasaatvik/glimmer",
+  "author": "Saatvik Arya",
+  "type": "module",
+  "bin": {
+    "glimmer": "./glimmer.ts"
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.14",
+    "typescript": "7.0.2"
+  },
+  "license": "MIT"
+}

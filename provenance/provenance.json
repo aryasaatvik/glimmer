@@ -1,0 +1,133 @@
+{
+  "inputs": [
+    {
+      "repo": "electroglyph/Muse-Glimmer-1.5-30B-INT4-uncensored",
+      "revision": "0e9f96973ea7e68a1cb81b3e7f18c9c54bacae29",
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 5428,
+          "git_blob": "761caf017c1822703fb12cd5a18948b240772804"
+        },
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 5365367904,
+          "sha256": "a1ab37ce5ac894a16b06b6683066a8d94ac33555184d57199db48b1c2ed9d967"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 5325425088,
+          "sha256": "454d54645323de11125bf4bb3b5c8e05ce063d70126c3d0c087a65fa171bb22f"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 3674087016,
+          "sha256": "f2e095e0014e501e72918e99f9c3dbd87198326778285f4b4df0ee9c051a0b03"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "bytes": 270425,
+          "git_blob": "b9e12e1bcd4803d35a3094658d95508805c0e052"
+        },
+        {
+          "path": "packed_quant_config.json",
+          "bytes": 4524,
+          "git_blob": "f8146729fd6a1c01e131a9cafd2c60a9b5dfdb21"
+        },
+        {
+          "path": "qat_quantization_spec.json",
+          "bytes": 4856,
+          "git_blob": "6b8017b56f3143d736daa96006ee776e90dca121"
+        }
+      ]
+    },
+    {
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "files": [
+        {
+          "path": "metal-int4-text-vision/provenance/helion/m4/helion_8da4w_kernels.json",
+          "bytes": 7512628,
+          "git_blob": "ac870d81fd790c66b0a01cca44c40e6791dea805"
+        },
+        {
+          "path": "metal-int4-text-vision/provenance/helion/m5/helion_8da4w_kernels.json",
+          "bytes": 5497528,
+          "git_blob": "a5fd41aa7f9cfcbc172bcd5d81b9929e7ea59b6c"
+        },
+        {
+          "path": "metal-int4-text-vision/provenance/provenance.json",
+          "bytes": 1806,
+          "git_blob": "8158ffc94daeffde32a77468d57c2beb44a79852"
+        }
+      ]
+    },
+    {
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+      "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "files": [
+        {
+          "path": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+          "bytes": 1883980192,
+          "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+        },
+        {
+          "path": "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+          "bytes": 1664293760,
+          "sha256": "7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827"
+        }
+      ]
+    }
+  ],
+  "executorch": "3c0b0e2a0cee5d5915c3f3c3ab3261b74d01d574",
+  "runtime": "muse-inference 0.1.0rc7",
+  "python": "3.12.13",
+  "backend": "mlx",
+  "commands": [
+    [
+      "python",
+      "-m",
+      "executorch.examples.models.muse_glimmer.loaders.convert_hf_checkpoint",
+      "--checkpoint-dir",
+      "target",
+      "--output-dir",
+      "converted"
+    ],
+    [
+      "python",
+      "-m",
+      "executorch.examples.models.muse_glimmer.export.export_dflash",
+      "--backend",
+      "mlx",
+      "--target-torchao",
+      "converted",
+      "--draft-gguf",
+      "assets/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "--mmproj",
+      "assets/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+      "--vision-pos-emb-ij",
+      "--vision-video",
+      "--max-vision-patches",
+      "16384",
+      "--activation-dtype",
+      "bfloat16",
+      "--use-offgraph-kv-cache",
+      "--kv-cache-dtype",
+      "bf16",
+      "--torchao-helion-kernels",
+      "assets/metal-int4-text-vision/provenance/helion/m5/helion_8da4w_kernels.json,assets/metal-int4-text-vision/provenance/helion/m4/helion_8da4w_kernels.json",
+      "--output-dir",
+      "metal-int4-text-vision"
+    ]
+  ],
+  "outputs": {
+    "model.pte": {
+      "bytes": 17942371072,
+      "sha256": "258021c2a86840e8d6838aa7e841a6ad54996dcae7f7bd3c4d9c3471b6c1a1b3"
+    },
+    "pos_embed.bin": {
+      "bytes": 6291456,
+      "sha256": "271ebba764adc9076a3ff1afcf04c8d53aecc38ee7484efaa3f13425f8a7f828"
+    }
+  }
+}
