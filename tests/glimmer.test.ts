@@ -118,7 +118,7 @@ test("client examples agree with both profiles and the exported ID", async () =>
   const oc = await Bun.file(join(import.meta.dir, "../examples/opencode.json")).json();
   const pi = await Bun.file(join(import.meta.dir, "../examples/pi.json")).json();
   const config = Bun.TOML.parse(await Bun.file(join(import.meta.dir, "../abliterated.toml")).text());
-  const models = oc.provider["muse-inference"].models;
+  const models = oc.providers["muse-inference"].models;
   const entries = pi.providers["muse-inference"].models;
   expect(config).toMatchObject({ model_id: "glimmer_1_5_abliterated" });
   expect(Object.keys(models)).toEqual(["glimmer_1_5", "glimmer_1_5_abliterated"]);

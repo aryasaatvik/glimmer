@@ -1,5 +1,5 @@
 {
-  "provider": {
+  "providers": {
     "muse-inference": {
       "name": "Muse Inference",
       "package": "@opencode/ai/providers/openai-compatible",
